@@ -101,6 +101,16 @@
     .vocab-hl:hover {
       background-color: #fecdd9;
     }
+    /* Flag icon fix for Windows PC */
+    .flag-icon {
+      width: 18px;
+      height: 13px;
+      object-fit: cover;
+      border-radius: 2px;
+      display: inline-block;
+      vertical-align: middle;
+      box-shadow: 0 0 1px rgba(0, 0, 0, 0.2);
+    }
     /* Custom scrollbar */
     ::-webkit-scrollbar { width: 8px; }
     ::-webkit-scrollbar-track { background: #ffe4ec; border-radius: 999px; }
@@ -245,11 +255,19 @@
         <label class="block text-sm font-bold text-rose-800 mb-2">2. Chọn chế độ kiểm tra</label>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <button type="button" data-mode="en-vi" class="mode-btn p-3.5 rounded-2xl border-2 text-center transition">
-            <div class="text-lg mb-0.5">🇬🇧 → 🇻🇳</div>
+            <div class="text-lg mb-1 flex items-center justify-center gap-1.5">
+              <img src="https://flagcdn.com/w40/gb.png" alt="UK" class="flag-icon" />
+              <span>→</span>
+              <img src="https://flagcdn.com/w40/vn.png" alt="VN" class="flag-icon" />
+            </div>
             <div class="font-bold text-sm text-rose-900">Anh → Việt</div>
           </button>
           <button type="button" data-mode="vi-en" class="mode-btn p-3.5 rounded-2xl border-2 text-center transition">
-            <div class="text-lg mb-0.5">🇻🇳 → 🇬🇧</div>
+            <div class="text-lg mb-1 flex items-center justify-center gap-1.5">
+              <img src="https://flagcdn.com/w40/vn.png" alt="VN" class="flag-icon" />
+              <span>→</span>
+              <img src="https://flagcdn.com/w40/gb.png" alt="UK" class="flag-icon" />
+            </div>
             <div class="font-bold text-sm text-rose-900">Việt → Anh</div>
           </button>
           <button type="button" data-mode="mixed" class="mode-btn p-3.5 rounded-2xl border-2 text-center transition">
@@ -420,11 +438,11 @@
         <!-- Default Accent Selector for Stories -->
         <div class="inline-flex items-center gap-1.5 bg-white/80 p-1 rounded-2xl border border-pink-200 shadow-sm self-start sm:self-auto">
           <span class="text-xs font-bold text-rose-400 pl-2">Giọng đọc:</span>
-          <button id="storyAccentUK" onclick="setStoryAccent('en-GB')" class="px-3 py-1 rounded-xl text-xs font-bold transition">
-            🇬🇧 UK
+          <button id="storyAccentUK" onclick="setStoryAccent('en-GB')" class="px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+            <img src="https://flagcdn.com/w40/gb.png" alt="UK" class="flag-icon" /> <span>UK</span>
           </button>
-          <button id="storyAccentUS" onclick="setStoryAccent('en-US')" class="px-3 py-1 rounded-xl text-xs font-bold transition">
-            🇺🇸 US
+          <button id="storyAccentUS" onclick="setStoryAccent('en-US')" class="px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+            <img src="https://flagcdn.com/w40/us.png" alt="US" class="flag-icon" /> <span>US</span>
           </button>
         </div>
       </div>
@@ -462,149 +480,10 @@
 
   </main>
 
+  <!-- Load Vocabulary & Stories Data -->
+  <script src="data.js"></script>
+
   <script>
-    // ==================== COMPLETE VOCABULARY DATA ====================
-    const VOCAB_DATA = [
-      // Unit 1
-      { en: "cross", pos: "v", vi: "băng qua", note: "", exEn: "Some people are crossing the road.", exVi: "Một vài người đang băng qua đường.", deck: "unit1", unit: "unit1", deckName: "Unit 1" },
-      { en: "hide", pos: "v", vi: "trốn, ẩn nấp", note: "", exEn: "She's hiding behind a tree.", exVi: "Cô ấy đang trốn sau cái cây.", deck: "unit1", unit: "unit1", deckName: "Unit 1" },
-      { en: "scratch", pos: "v", vi: "gãi", note: "", exEn: "He's scratching his head.", exVi: "Anh ấy đang gãi đầu.", deck: "unit1", unit: "unit1", deckName: "Unit 1" },
-      { en: "take a picture", pos: "phrase", vi: "chụp ảnh", note: "", exEn: "She's taking a picture of the flowers.", exVi: "Cô ấy đang chụp ảnh những bông hoa.", deck: "unit1", unit: "unit1", deckName: "Unit 1" },
-      { en: "tie", pos: "v", vi: "buộc, thắt", note: "", exEn: "He's tying a shoelace.", exVi: "Anh ấy đang buộc dây giày.", deck: "unit1", unit: "unit1", deckName: "Unit 1" },
-      { en: "wave", pos: "v", vi: "vẫy tay", note: "", exEn: "Some people are waving to somebody.", exVi: "Một vài người đang vẫy tay với ai đó.", deck: "unit1", unit: "unit1", deckName: "Unit 1" },
-      { en: "make so much noise", pos: "phrase", vi: "làm quá nhiều tiếng ồn", note: "", exEn: "Please don't make so much noise. I'm trying to work.", exVi: "Làm ơn đừng làm ồn quá. Tôi đang cố gắng làm việc.", deck: "unit1", unit: "unit1", deckName: "Unit 1" },
-      { en: "get hungry", pos: "phrase", vi: "bắt đầu thấy đói", note: "", exEn: "I need to eat something soon. I'm getting hungry.", exVi: "Tôi cần ăn gì đó sớm. Tôi đang thấy đói rồi.", deck: "unit1", unit: "unit1", deckName: "Unit 1" },
-      { en: "lie", pos: "v", vi: "nói dối", note: "Thì tiếp diễn viết là 'lying'", exEn: "It isn't true what they say. They're lying.", exVi: "Điều họ nói không đúng đâu. Họ đang nói dối đấy.", deck: "unit1", unit: "unit1", deckName: "Unit 1" },
-      { en: "in a hurry", pos: "phrase", vi: "vội vàng", note: "", exEn: "We're not in a hurry. Why are you walking so fast?", exVi: "Chúng ta đâu có vội. Sao bạn đi nhanh thế?", deck: "unit1", unit: "unit1", deckName: "Unit 1" },
-      { en: "have an argument", pos: "phrase", vi: "cãi nhau, tranh cãi", note: "", exEn: "Paul and Sarah have had an argument.", exVi: "Paul và Sarah vừa mới cãi nhau.", deck: "unit1", unit: "unit1", deckName: "Unit 1" },
-      { en: "take the day off", pos: "phrase", vi: "xin nghỉ một ngày", note: "", exEn: "Tim isn't working today. He's taken the day off.", exVi: "Hôm nay Tim không làm việc. Anh ấy đã xin nghỉ.", deck: "unit1", unit: "unit1", deckName: "Unit 1" },
-      { en: "look for", pos: "phrase", vi: "tìm kiếm", note: "", exEn: "I'm looking for Sophie. Do you know where she is?", exVi: "Tôi đang tìm Sophie. Bạn biết cô ấy ở đâu không?", deck: "unit1", unit: "unit1", deckName: "Unit 1" },
-      { en: "get worse", pos: "phrase", vi: "trở nên tệ hơn", note: "", exEn: "The situation is already very bad and now it is getting worse.", exVi: "Tình hình đã rất tệ rồi và giờ còn tệ hơn nữa.", deck: "unit1", unit: "unit1", deckName: "Unit 1" },
-      { en: "get bored with", pos: "phrase", vi: "bắt đầu chán với", note: "", exEn: "Dan is starting to get bored with his job.", exVi: "Dan đang bắt đầu chán công việc của mình.", deck: "unit1", unit: "unit1", deckName: "Unit 1" },
-      { en: "recently", pos: "adv", vi: "gần đây", note: "", exEn: "Andrew started evening classes recently.", exVi: "Gần đây Andrew bắt đầu đi học lớp buổi tối.", deck: "unit1", unit: "unit1", deckName: "Unit 1" },
-      { en: "on holiday", pos: "phrase", vi: "đang đi nghỉ mát", note: "", exEn: "Kate is on holiday with friends.", exVi: "Kate đang đi nghỉ mát với bạn bè.", deck: "unit1", unit: "unit1", deckName: "Unit 1" },
-      { en: "washing machine", pos: "n", vi: "máy giặt", note: "", exEn: "The washing machine has been repaired.", exVi: "Máy giặt đã được sửa rồi.", deck: "unit1", unit: "unit1", deckName: "Unit 1" },
-
-      // Unit 2 (2.1 - 2.3)
-      { en: "cause", vi: "gây ra, là nguyên nhân", deck: "unit2", deckName: "Unit 2" },
-      { en: "close", vi: "đóng cửa", deck: "unit2", deckName: "Unit 2" },
-      { en: "connect", vi: "kết nối", deck: "unit2", deckName: "Unit 2" },
-      { en: "go", vi: "đi", deck: "unit2", deckName: "Unit 2" },
-      { en: "live", vi: "sống, ở", deck: "unit2", deckName: "Unit 2" },
-      { en: "speak", vi: "nói", deck: "unit2", deckName: "Unit 2" },
-      { en: "well", vi: "tốt, giỏi, khỏe mạnh", deck: "unit2", deckName: "Unit 2" },
-      { en: "same school", vi: "cùng trường", deck: "unit2", deckName: "Unit 2" },
-      { en: "go to school", vi: "đi học", deck: "unit2", deckName: "Unit 2" },
-      { en: "bad driving", vi: "lái xe ẩu", deck: "unit2", deckName: "Unit 2" },
-      { en: "accident", vi: "tai nạn", deck: "unit2", deckName: "Unit 2" },
-      { en: "museum", vi: "bảo tàng", deck: "unit2", deckName: "Unit 2" },
-      { en: "flat", vi: "căn hộ", deck: "unit2", deckName: "Unit 2" },
-      { en: "take place", vi: "diễn ra", deck: "unit2", deckName: "Unit 2" },
-      { en: "every", vi: "mỗi, mọi", deck: "unit2", deckName: "Unit 2" },
-      { en: "every four years", vi: "mỗi 4 năm", deck: "unit2", deckName: "Unit 2" },
-      { en: "canal", vi: "kênh đào", deck: "unit2", deckName: "Unit 2" },
-      { en: "ocean", vi: "đại dương", deck: "unit2", deckName: "Unit 2" },
-      { en: "very often", vi: "rất thường xuyên", deck: "unit2", deckName: "Unit 2" },
-      { en: "what time", vi: "mấy giờ", deck: "unit2", deckName: "Unit 2" },
-      { en: "come from", vi: "đến từ", deck: "unit2", deckName: "Unit 2" },
-      { en: "electrician", vi: "thợ điện", deck: "unit2", deckName: "Unit 2" },
-      { en: "look at something", vi: "nhìn vào cái gì", deck: "unit2", deckName: "Unit 2" },
-      { en: "sentence", vi: "câu văn", deck: "unit2", deckName: "Unit 2" },
-      { en: "word", vi: "từ vựng", deck: "unit2", deckName: "Unit 2" },
-      { en: "mean", vi: "có nghĩa là", deck: "unit2", deckName: "Unit 2" },
-      { en: "fit", vi: "khỏe mạnh, cân đối", deck: "unit2", deckName: "Unit 2" },
-      { en: "sport", vi: "thể thao", deck: "unit2", deckName: "Unit 2" },
-      { en: "believe", vi: "tin tưởng", deck: "unit2", deckName: "Unit 2" },
-      { en: "eat", vi: "ăn", deck: "unit2", deckName: "Unit 2" },
-      { en: "flow", vi: "chảy, lưu thông", deck: "unit2", deckName: "Unit 2" },
-      { en: "grow", vi: "lớn lên, phát triển, trồng", deck: "unit2", deckName: "Unit 2" },
-      { en: "make", vi: "làm, tạo ra", deck: "unit2", deckName: "Unit 2" },
-      { en: "rise", vi: "mọc lên, dâng lên", deck: "unit2", deckName: "Unit 2" },
-      { en: "tell", vi: "kể cho, nói với", deck: "unit2", deckName: "Unit 2" },
-      { en: "translate", vi: "dịch ngôn ngữ", deck: "unit2", deckName: "Unit 2" },
-
-      // Unit 2 (2.3 ví dụ - 2.5)
-      { en: "go round something", vi: "quay quanh cái gì", deck: "unit2", deckName: "Unit 2" },
-      { en: "climate", vi: "khí hậu", deck: "unit2", deckName: "Unit 2" },
-      { en: "east", vi: "hướng đông", deck: "unit2", deckName: "Unit 2" },
-      { en: "honey", vi: "mật ong", deck: "unit2", deckName: "Unit 2" },
-      { en: "vegetarian", vi: "người ăn chay", deck: "unit2", deckName: "Unit 2" },
-      { en: "meat", vi: "thịt", deck: "unit2", deckName: "Unit 2" },
-      { en: "atheist", vi: "người vô thần", deck: "unit2", deckName: "Unit 2" },
-      { en: "believe in God", vi: "tin vào thần linh", deck: "unit2", deckName: "Unit 2" },
-      { en: "interpreter", vi: "người phiên dịch", deck: "unit2", deckName: "Unit 2" },
-      { en: "liar", vi: "kẻ nói dối", deck: "unit2", deckName: "Unit 2" },
-      { en: "tell the truth", vi: "nói sự thật", deck: "unit2", deckName: "Unit 2" },
-      { en: "river", vi: "con sông", deck: "unit2", deckName: "Unit 2" },
-      { en: "how often", vi: "bao lâu một lần", deck: "unit2", deckName: "Unit 2" },
-      { en: "perhaps", vi: "có lẽ", deck: "unit2", deckName: "Unit 2" },
-      { en: "how long", vi: "bao lâu", deck: "unit2", deckName: "Unit 2" },
-      { en: "a lot", vi: "nhiều", deck: "unit2", deckName: "Unit 2" },
-      { en: "not sure", vi: "không chắc chắn", deck: "unit2", deckName: "Unit 2" },
-      { en: "grandparents", vi: "ông bà", deck: "unit2", deckName: "Unit 2" },
-      { en: "I agree", vi: "tôi đồng ý", deck: "unit2", deckName: "Unit 2" },
-      { en: "I apologise", vi: "tôi xin lỗi", deck: "unit2", deckName: "Unit 2" },
-      { en: "I insist", vi: "tôi nài nỉ / khăng khăng", deck: "unit2", deckName: "Unit 2" },
-      { en: "I promise", vi: "tôi hứa", deck: "unit2", deckName: "Unit 2" },
-      { en: "I recommend", vi: "tôi gợi ý / giới thiệu", deck: "unit2", deckName: "Unit 2" },
-      { en: "I suggest", vi: "tôi đề xuất", deck: "unit2", deckName: "Unit 2" },
-      { en: "in the office", vi: "ở văn phòng", deck: "unit2", deckName: "Unit 2" },
-      { en: "try calling", vi: "thử gọi", deck: "unit2", deckName: "Unit 2" },
-      { en: "meal", vi: "bữa ăn", deck: "unit2", deckName: "Unit 2" },
-      { en: "pay for", vi: "thanh toán, trả tiền cho", deck: "unit2", deckName: "Unit 2" },
-      { en: "restaurant", vi: "nhà hàng", deck: "unit2", deckName: "Unit 2" },
-      { en: "absolutely", vi: "hoàn toàn", deck: "unit2", deckName: "Unit 2" }
-    ];
-
-    // ==================== BILINGUAL STORIES DATA ====================
-    const STORIES_DATA = {
-      unit1: {
-        title: "A Busy Afternoon",
-        highlights: [
-          "cross", "crossing", "hide", "hiding", "scratch", "scratching",
-          "take a picture", "taking a picture", "tie", "tying", "wave", "waving",
-          "make so much noise", "get hungry", "getting hungry", "in a hurry",
-          "look for", "looking for", "recently", "on holiday"
-        ],
-        paragraphs: [
-          {
-            en: "It is a sunny Saturday afternoon. Mia is taking a picture of the flowers in the park when she sees a little boy tying his shoelace. Nearby, some people are crossing the road in a hurry.",
-            vi: "Đó là một buổi chiều thứ Bảy đầy nắng. Mia đang chụp ảnh những bông hoa trong công viên thì thấy một cậu bé đang buộc dây giày. Gần đó, một vài người đang vội vàng băng qua đường."
-          },
-          {
-            en: "Suddenly, Mia hears someone laughing and waving from the bench. It is her friend Leo! He says, \"I am looking for my dog. I think he is hiding behind a tree because the kids are making so much noise.\"",
-            vi: "Đột nhiên, Mia nghe thấy tiếng ai đó cười và vẫy tay từ băng ghế. Đó là cậu bạn Leo của cô! Cậu ấy nói: \"Mình đang tìm chú chó của mình. Mình nghĩ nó đang trốn sau cái cây vì lũ trẻ làm ồn quá.\""
-          },
-          {
-            en: "Leo is scratching his head when the dog finally runs out. \"Let's go eat something, I am getting hungry,\" Mia laughs. \"I heard you went on holiday recently. Tell me everything!\"",
-            vi: "Leo đang gãi đầu thì chú chó cuối cùng cũng chạy ra. \"Đi ăn gì đó thôi, mình bắt đầu thấy đói rồi,\" Mia cười. \"Mình nghe nói gần đây cậu mới đi nghỉ mát về. Kể cho mình nghe hết đi!\""
-          }
-        ]
-      },
-      unit2: {
-        title: "Curious Friends",
-        highlights: [
-          "electrician", "flat", "fit", "every", "rises", "restaurant",
-          "interpreter", "translates", "recommend", "honey", "vegetarian",
-          "eats", "meat", "climate", "grow"
-        ],
-        paragraphs: [
-          {
-            en: "David works as an electrician and lives in a small flat near the city center. He tries to stay fit by running every morning before the sun rises.",
-            vi: "David làm nghề thợ điện và sống trong một căn hộ nhỏ gần trung tâm thành phố. Anh ấy cố gắng giữ dáng khỏe mạnh bằng cách chạy bộ mỗi sáng trước khi mặt trời mọc."
-          },
-          {
-            en: "One evening, David meets his friend Anna at a cozy new restaurant. Anna is an interpreter who translates from English into Vietnamese at international meetings. \"I recommend the fresh tea with honey,\" she smiles.",
-            vi: "Một buổi tối, David gặp cô bạn Anna tại một nhà hàng mới ấm cúng. Anna là một người phiên dịch, chuyên dịch từ tiếng Anh sang tiếng Việt tại các hội nghị quốc tế. \"Mình gợi ý món trà tươi với mật ong đấy,\" cô ấy mỉm cười."
-          },
-          {
-            en: "Anna is a vegetarian, so she never eats meat. As they chat about travel, they talk about how warm the climate is this year and how quickly flowers grow around the park.",
-            vi: "Anna là một người ăn chay, vì vậy cô ấy không bao giờ ăn thịt. Khi trò chuyện về du lịch, họ nhắc đến việc khí hậu năm nay ấm áp thế nào và hoa lá quanh công viên phát triển nhanh ra sao."
-          }
-        ]
-      }
-    };
-
     // ==================== GLOBAL STATE ====================
     let selectedDeck = "all";
     let selectedMode = "en-vi";
@@ -1178,11 +1057,11 @@
             <div class="flex items-center gap-2 mt-3">
               <button type="button" onclick="speakText('${escapeHtml(item.en)}', 'en-GB')"
                 class="px-3 py-1.5 rounded-xl bg-white hover:bg-pink-50 border border-pink-200 text-rose-700 text-xs font-bold flex items-center gap-1.5 shadow-sm transition active:scale-95">
-                <span>🇬🇧</span> <span>UK</span>
+                <img src="https://flagcdn.com/w40/gb.png" alt="UK" class="flag-icon" /> <span>UK</span>
               </button>
               <button type="button" onclick="speakText('${escapeHtml(item.en)}', 'en-US')"
                 class="px-3 py-1.5 rounded-xl bg-white hover:bg-pink-50 border border-pink-200 text-rose-700 text-xs font-bold flex items-center gap-1.5 shadow-sm transition active:scale-95">
-                <span>🇺🇸</span> <span>US</span>
+                <img src="https://flagcdn.com/w40/us.png" alt="US" class="flag-icon" /> <span>US</span>
               </button>
             </div>
           </div>
@@ -1241,8 +1120,8 @@
       mBi.className = storyMode === "bilingual" ? activePill : idlePill;
       mEn.className = storyMode === "en" ? activePill : idlePill;
 
-      const activeAcc = "px-3 py-1 rounded-xl text-xs font-bold transition bg-rose-500 text-white shadow-sm";
-      const idleAcc = "px-3 py-1 rounded-xl text-xs font-bold transition text-rose-600 hover:bg-pink-50";
+      const activeAcc = "px-3 py-1 rounded-xl text-xs font-bold transition bg-rose-500 text-white shadow-sm flex items-center gap-1.5";
+      const idleAcc = "px-3 py-1 rounded-xl text-xs font-bold transition text-rose-600 hover:bg-pink-50 flex items-center gap-1.5";
       aUK.className = storyAccent === "en-GB" ? activeAcc : idleAcc;
       aUS.className = storyAccent === "en-US" ? activeAcc : idleAcc;
     }
