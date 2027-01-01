@@ -1145,7 +1145,8 @@
       const grid = document.getElementById("studyCardsGrid");
 
       const filtered = VOCAB_DATA.filter(item => {
-        if (item.unit !== studyUnit) return false;
+        const itemUnit = item.unit || item.deck;
+        if (itemUnit !== studyUnit) return false;
         if (!keyword) return true;
         return item.en.toLowerCase().includes(keyword) || item.vi.toLowerCase().includes(keyword);
       });
@@ -1166,7 +1167,7 @@
               <div>
                 <div class="flex items-center flex-wrap gap-2">
                   <h3 class="text-xl font-bold text-rose-900">${item.en}</h3>
-                  <span class="px-2 py-0.5 rounded-lg bg-pink-100 text-rose-600 text-xs font-bold">${item.pos}</span>
+                  ${item.pos ? `<span class="px-2 py-0.5 rounded-lg bg-pink-100 text-rose-600 text-xs font-bold">${item.pos}</span>` : ""}
                 </div>
                 <div class="text-base font-bold text-rose-600 mt-1">${item.vi}</div>
                 ${item.note ? `<div class="text-xs text-rose-400 font-semibold mt-0.5">💡 ${item.note}</div>` : ""}
@@ -1186,6 +1187,7 @@
             </div>
           </div>
 
+          ${item.exEn ? `
           <!-- Example Box -->
           <div class="bg-rose-50/90 border border-pink-200/70 rounded-2xl p-3.5 mt-1">
             <div class="flex items-start justify-between gap-2">
@@ -1196,91 +1198,8 @@
                 🔊
               </button>
             </div>
-            <p class="text-xs text-rose-600 font-medium mt-1">${item.exVi}</p>
+            <p class="text-xs text-rose-600 font-medium mt-1">${item.exVi || ""}</p>
           </div>
-        </article>
-      `).join("");
-    }
-
-    // ==================== 4. BILINGUAL STORIES LOGIC ====================
-    function setStory(key) {
-      activeStoryKey = key;
-      updateStoryControlsUI();
-      renderStory();
-    }
-
-    function setStoryMode(mode) {
-      storyMode = mode;
-      updateStoryControlsUI();
-      renderStory();
-    }
-
-    function setStoryAccent(lang) {
-      storyAccent = lang;
-      updateStoryControlsUI();
-    }
-
-    function updateStoryControlsUI() {
-      const s1 = document.getElementById("storyTab1");
-      const s2 = document.getElementById("storyTab2");
-      if (activeStoryKey === "unit1") {
-        s1.className = "p-3.5 rounded-2xl border-2 text-left font-bold transition border-rose-400 bg-pink-100 text-rose-900 shadow-sm";
-        s2.className = "p-3.5 rounded-2xl border-2 text-left font-bold transition border-pink-200 bg-white/80 text-rose-700 hover:bg-white";
-      } else {
-        s2.className = "p-3.5 rounded-2xl border-2 text-left font-bold transition border-rose-400 bg-pink-100 text-rose-900 shadow-sm";
-        s1.className = "p-3.5 rounded-2xl border-2 text-left font-bold transition border-pink-200 bg-white/80 text-rose-700 hover:bg-white";
-      }
-
-      const mBi = document.getElementById("storyModeBi");
-      const mEn = document.getElementById("storyModeEn");
-      if (storyMode === "bilingual") {
-        mBi.className = "px-3 py-1.5 rounded-xl text-xs font-bold transition bg-rose-500 text-white shadow-sm";
-        mEn.className = "px-3 py-1.5 rounded-xl text-xs font-bold transition text-rose-600 hover:bg-pink-50";
-      } else {
-        mEn.className = "px-3 py-1.5 rounded-xl text-xs font-bold transition bg-rose-500 text-white shadow-sm";
-        mBi.className = "px-3 py-1.5 rounded-xl text-xs font-bold transition text-rose-600 hover:bg-pink-50";
-      }
-
-      const aUK = document.getElementById("storyAccentUK");
-      const aUS = document.getElementById("storyAccentUS");
-      if (storyAccent === "en-GB") {
-        aUK.className = "px-3 py-1 rounded-xl text-xs font-bold transition bg-rose-500 text-white shadow-sm";
-        aUS.className = "px-3 py-1 rounded-xl text-xs font-bold transition text-rose-600 hover:bg-pink-50";
-      } else {
-        aUS.className = "px-3 py-1 rounded-xl text-xs font-bold transition bg-rose-500 text-white shadow-sm";
-        aUK.className = "px-3 py-1 rounded-xl text-xs font-bold transition text-rose-600 hover:bg-pink-50";
-      }
-    }
-
-    function highlightWords(text, wordsList) {
-      const sorted = [...wordsList].sort((a, b) => b.length - a.length);
-      const escaped = sorted.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-      const regex = new RegExp(`\\b(${escaped.join("|")})\\b`, "gi");
-      return text.replace(regex, match =>
-        `<span class="vocab-hl" onclick="speakText('${escapeHtml(match)}', storyAccent)" title="Nhấn để nghe">${match}</span>`
-      );
-    }
-
-    function renderStory() {
-      const story = STORIES_DATA[activeStoryKey];
-      const container = document.getElementById("storyContent");
-
-      container.innerHTML = story.paragraphs.map((p, idx) => `
-        <article class="glass-card rounded-3xl p-5 sm:p-6">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <span class="px-2.5 py-1 rounded-full bg-pink-100 text-rose-600 text-xs font-bold">Đoạn ${idx + 1}</span>
-            <button type="button" onclick="speakText('${escapeHtml(p.en)}', storyAccent)"
-              class="px-3.5 py-1.5 rounded-full bg-white hover:bg-pink-50 border border-pink-200 text-rose-600 text-xs font-bold flex items-center gap-1.5 shadow-sm transition active:scale-95">
-              <span>▶</span> <span>Nghe đoạn này</span>
-            </button>
-          </div>
-          <p class="text-base sm:text-lg font-semibold text-rose-950 leading-relaxed">
-            ${highlightWords(p.en, story.highlights)}
-          </p>
-          ${storyMode === "bilingual" ? `
-            <div class="mt-3 pt-3 border-t border-pink-200/70">
-              <p class="text-sm sm:text-base text-rose-700/90 leading-relaxed font-medium">${p.vi}</p>
-            </div>
           ` : ""}
         </article>
       `).join("");
