@@ -1205,6 +1205,82 @@
       `).join("");
     }
 
+    // ==================== 4. BILINGUAL STORIES LOGIC ====================
+    function setStory(key) {
+      activeStoryKey = key;
+      updateStoryControlsUI();
+      renderStory();
+    }
+
+    function setStoryMode(mode) {
+      storyMode = mode;
+      updateStoryControlsUI();
+      renderStory();
+    }
+
+    function setStoryAccent(accent) {
+      storyAccent = accent;
+      updateStoryControlsUI();
+    }
+
+    function updateStoryControlsUI() {
+      const t1 = document.getElementById("storyTab1");
+      const t2 = document.getElementById("storyTab2");
+      const mBi = document.getElementById("storyModeBi");
+      const mEn = document.getElementById("storyModeEn");
+      const aUK = document.getElementById("storyAccentUK");
+      const aUS = document.getElementById("storyAccentUS");
+
+      const activeTab = "p-3.5 rounded-2xl border-2 border-rose-400 bg-pink-100 text-rose-900 text-left font-bold transition shadow-sm";
+      const idleTab = "p-3.5 rounded-2xl border-2 border-pink-200 bg-white/80 text-rose-600 hover:bg-pink-50 text-left font-bold transition";
+      t1.className = activeStoryKey === "unit1" ? activeTab : idleTab;
+      t2.className = activeStoryKey === "unit2" ? activeTab : idleTab;
+
+      const activePill = "px-3 py-1.5 rounded-xl text-xs font-bold transition bg-rose-500 text-white shadow-sm";
+      const idlePill = "px-3 py-1.5 rounded-xl text-xs font-bold transition text-rose-600 hover:bg-pink-50";
+      mBi.className = storyMode === "bilingual" ? activePill : idlePill;
+      mEn.className = storyMode === "en" ? activePill : idlePill;
+
+      const activeAcc = "px-3 py-1 rounded-xl text-xs font-bold transition bg-rose-500 text-white shadow-sm";
+      const idleAcc = "px-3 py-1 rounded-xl text-xs font-bold transition text-rose-600 hover:bg-pink-50";
+      aUK.className = storyAccent === "en-GB" ? activeAcc : idleAcc;
+      aUS.className = storyAccent === "en-US" ? activeAcc : idleAcc;
+    }
+
+    function highlightStoryWords(text, highlights) {
+      if (!highlights || highlights.length === 0) return text;
+      const sorted = [...highlights].sort((a, b) => b.length - a.length);
+      const escaped = sorted.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+      const regex = new RegExp(`\\b(${escaped.join("|")})\\b`, "gi");
+      return text.replace(regex, match => `<span class="vocab-hl" onclick="speakText('${escapeHtml(match)}', storyAccent)">${match}</span>`);
+    }
+
+    function renderStory() {
+      const story = STORIES_DATA[activeStoryKey];
+      const container = document.getElementById("storyContent");
+      if (!story) return;
+
+      container.innerHTML = story.paragraphs.map((p, idx) => `
+        <article class="glass-card rounded-3xl p-5 sm:p-6">
+          <div class="flex items-start justify-between gap-3 mb-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-pink-100 text-rose-600 text-xs font-bold">Đoạn ${idx + 1}</span>
+            <button type="button" onclick="speakText('${escapeHtml(p.en)}', storyAccent)"
+              class="shrink-0 px-3 py-1 rounded-xl bg-white hover:bg-pink-50 border border-pink-200 text-rose-600 text-xs font-bold flex items-center gap-1.5 shadow-sm transition active:scale-95">
+              <span>🔊</span> <span>Nghe đoạn này</span>
+            </button>
+          </div>
+          <p class="text-base sm:text-lg font-medium text-rose-950 leading-relaxed">
+            ${highlightStoryWords(p.en, story.highlights)}
+          </p>
+          ${storyMode === "bilingual" ? `
+            <div class="mt-3 pt-3 border-t border-pink-200/70">
+              <p class="text-sm sm:text-base text-rose-700/90 leading-relaxed">${p.vi}</p>
+            </div>
+          ` : ""}
+        </article>
+      `).join("");
+    }
+
     // ==================== BOOTSTRAP ====================
     window.addEventListener("load", () => {
       initQuizCounts();
