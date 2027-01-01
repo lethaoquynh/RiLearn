@@ -109,7 +109,7 @@
             </div>
             <h2 class="text-xl font-bold text-rose-900 mb-1.5">Học từ vựng theo Unit</h2>
             <p class="text-sm text-rose-700/80 leading-relaxed">
-              Chọn Unit 1 hoặc Unit 2, có phát âm Anh-Anh / Anh-Mỹ, giải thích nghĩa và ví dụ.
+              Chọn Unit để học, có phát âm Anh-Anh / Anh-Mỹ, giải thích nghĩa và ví dụ.
             </p>
           </div>
           <div class="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-rose-500 group-hover:translate-x-1 transition">
@@ -150,20 +150,9 @@
 
       <!-- Setting: Deck Selection -->
       <div class="mb-5">
-        <label class="block text-sm font-bold text-rose-800 mb-2">1. Chọn bộ từ vựng</label>
-        <div class="grid grid-cols-3 gap-2.5" id="deckSelector">
-          <button type="button" data-deck="all" class="deck-btn active-opt p-3 rounded-2xl border-2 text-left transition">
-            <div class="font-bold text-sm text-rose-900">Tất cả</div>
-            <div class="text-xs text-rose-500 font-semibold" id="count-all">0 từ</div>
-          </button>
-          <button type="button" data-deck="unit1" class="deck-btn p-3 rounded-2xl border-2 text-left transition">
-            <div class="font-bold text-sm text-rose-900">Unit 1</div>
-            <div class="text-xs text-rose-500 font-semibold" id="count-unit1">0 từ</div>
-          </button>
-          <button type="button" data-deck="unit2" class="deck-btn p-3 rounded-2xl border-2 text-left transition">
-            <div class="font-bold text-sm text-rose-900">Unit 2</div>
-            <div class="text-xs text-rose-500 font-semibold" id="count-unit2">0 từ</div>
-          </button>
+        <label class="block text-sm font-bold text-rose-800 mb-2">1. Chọn các bộ từ vựng</label>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="deckSelector">
+          <!-- Tự động sinh ra bởi renderDeckSelector() -->
         </div>
       </div>
 
@@ -319,15 +308,8 @@
           <h2 class="text-xl sm:text-2xl font-bold text-rose-900">Học từ vựng theo Unit</h2>
         </div>
 
-        <!-- Unit Tabs -->
-        <div class="inline-flex bg-white/80 p-1 rounded-2xl border border-pink-200 shadow-sm self-start sm:self-auto">
-          <button id="studyTabUnit1" onclick="setStudyUnit('unit1')" class="px-4 py-1.5 rounded-xl text-sm font-bold transition">
-            Unit 1
-          </button>
-          <button id="studyTabUnit2" onclick="setStudyUnit('unit2')" class="px-4 py-1.5 rounded-xl text-sm font-bold transition">
-            Unit 2
-          </button>
-        </div>
+        <!-- Unit Tabs (tự động sinh ra bởi renderStudyUnitTabs()) -->
+        <div id="studyUnitTabs" class="inline-flex flex-wrap gap-1 bg-white/80 p-1 rounded-2xl border border-pink-200 shadow-sm self-start sm:self-auto"></div>
       </div>
 
       <!-- Search Box -->
@@ -364,17 +346,8 @@
         </div>
       </div>
 
-      <!-- Story Selection Tabs -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-        <button id="storyTab1" onclick="setStory('unit1')" class="p-3.5 rounded-2xl border-2 text-left font-bold transition">
-          <div class="text-xs uppercase tracking-wider opacity-75">Truyện Unit 1</div>
-          <div class="text-base">A Busy Afternoon</div>
-        </button>
-        <button id="storyTab2" onclick="setStory('unit2')" class="p-3.5 rounded-2xl border-2 text-left font-bold transition">
-          <div class="text-xs uppercase tracking-wider opacity-75">Truyện Unit 2</div>
-          <div class="text-base">Curious Friends</div>
-        </button>
-      </div>
+      <!-- Story Selection Tabs (tự động sinh ra bởi renderStoryTabs()) -->
+      <div id="storyTabsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"></div>
 
       <!-- Display Mode Toggle -->
       <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
@@ -397,8 +370,10 @@
 
   </main>
 
-  <!-- Load Vocabulary & Stories Data -->
-  <script src="data.js"></script>
+  <!-- Load Vocabulary & Stories Data (thêm unit3.js, unit4.js... ở đây) -->
+  <script src="data/unit1.js"></script>
+  <script src="data/unit2.js"></script>
+  <script src="data/index.js"></script>
 
   <script>
     // ==================== GLOBAL STATE ====================
@@ -422,10 +397,10 @@
     let nextQuestionTimeout = null;
 
     // Study State
-    let studyUnit = "unit1";
+    let studyUnit = (UNITS_LIST[0] && UNITS_LIST[0].id) || "unit1";
 
     // Story State
-    let activeStoryKey = "unit1";
+    let activeStoryKey = (UNITS_LIST.find(u => u.story) || {}).id || "unit1";
     let storyMode = "bilingual";
     let storyAccent = "en-GB";
 
@@ -604,13 +579,54 @@
       speakText(q.en, "en-US");
     }
 
-    // ==================== QUIZ LOGIC ====================
-    function initQuizCounts() {
-      document.getElementById("count-all").textContent = `${VOCAB_DATA.length} từ`;
-      document.getElementById("count-unit1").textContent = `${VOCAB_DATA.filter(x => x.deck === "unit1").length} từ`;
-      document.getElementById("count-unit2").textContent = `${VOCAB_DATA.filter(x => x.deck === "unit2").length} từ`;
+    // ==================== DYNAMIC UNIT RENDERING ====================
+    function renderDeckSelector() {
+      const container = document.getElementById("deckSelector");
+      const allBtn = `
+        <button type="button" data-deck="all" class="deck-btn p-3 rounded-2xl border-2 text-left transition">
+          <div class="font-bold text-sm text-rose-900">Tất cả</div>
+          <div class="text-xs text-rose-500 font-semibold">${VOCAB_DATA.length} từ</div>
+        </button>
+      `;
+      const unitBtns = UNITS_LIST.map(u => `
+        <button type="button" data-deck="${u.id}" class="deck-btn p-3 rounded-2xl border-2 text-left transition">
+          <div class="font-bold text-sm text-rose-900">${u.name}</div>
+          <div class="text-xs text-rose-500 font-semibold">${u.words.length} từ</div>
+        </button>
+      `).join("");
+
+      container.innerHTML = allBtn + unitBtns;
+
+      container.querySelectorAll(".deck-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedDeck = btn.getAttribute("data-deck");
+          updateOptionStyles(".deck-btn", "data-deck", selectedDeck);
+        });
+      });
+      updateOptionStyles(".deck-btn", "data-deck", selectedDeck);
     }
 
+    function renderStudyUnitTabs() {
+      const container = document.getElementById("studyUnitTabs");
+      container.innerHTML = UNITS_LIST.map(u => `
+        <button id="studyTab-${u.id}" onclick="setStudyUnit('${u.id}')" class="px-4 py-1.5 rounded-xl text-sm font-bold transition">
+          ${u.name}
+        </button>
+      `).join("");
+    }
+
+    function renderStoryTabs() {
+      const container = document.getElementById("storyTabsContainer");
+      const unitsWithStory = UNITS_LIST.filter(u => u.story);
+      container.innerHTML = unitsWithStory.map(u => `
+        <button id="storyTab-${u.id}" onclick="setStory('${u.id}')" class="p-3.5 rounded-2xl border-2 text-left font-bold transition">
+          <div class="text-xs uppercase tracking-wider opacity-75">Truyện ${u.name}</div>
+          <div class="text-base">${u.story.title}</div>
+        </button>
+      `).join("");
+    }
+
+    // ==================== QUIZ LOGIC ====================
     function updateOptionStyles(selector, attr, activeValue) {
       document.querySelectorAll(selector).forEach(btn => {
         const isActive = btn.getAttribute(attr) === activeValue;
@@ -623,13 +639,6 @@
         }
       });
     }
-
-    document.querySelectorAll(".deck-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        selectedDeck = btn.getAttribute("data-deck");
-        updateOptionStyles(".deck-btn", "data-deck", selectedDeck);
-      });
-    });
 
     document.querySelectorAll(".mode-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -919,16 +928,15 @@
     // ==================== 3. STUDY BY UNIT LOGIC ====================
     function setStudyUnit(unit) {
       studyUnit = unit;
-      const t1 = document.getElementById("studyTabUnit1");
-      const t2 = document.getElementById("studyTabUnit2");
-
-      if (unit === "unit1") {
-        t1.className = "px-4 py-1.5 rounded-xl text-sm font-bold transition bg-rose-500 text-white shadow-sm";
-        t2.className = "px-4 py-1.5 rounded-xl text-sm font-bold transition text-rose-600 hover:bg-pink-50";
-      } else {
-        t2.className = "px-4 py-1.5 rounded-xl text-sm font-bold transition bg-rose-500 text-white shadow-sm";
-        t1.className = "px-4 py-1.5 rounded-xl text-sm font-bold transition text-rose-600 hover:bg-pink-50";
-      }
+      UNITS_LIST.forEach(u => {
+        const btn = document.getElementById(`studyTab-${u.id}`);
+        if (!btn) return;
+        if (u.id === unit) {
+          btn.className = "px-4 py-1.5 rounded-xl text-sm font-bold transition bg-rose-500 text-white shadow-sm";
+        } else {
+          btn.className = "px-4 py-1.5 rounded-xl text-sm font-bold transition text-rose-600 hover:bg-pink-50";
+        }
+      });
       renderStudyCards();
     }
 
@@ -1020,8 +1028,6 @@
     }
 
     function updateStoryControlsUI() {
-      const t1 = document.getElementById("storyTab1");
-      const t2 = document.getElementById("storyTab2");
       const mBi = document.getElementById("storyModeBi");
       const mEn = document.getElementById("storyModeEn");
       const aUK = document.getElementById("storyAccentUK");
@@ -1029,8 +1035,11 @@
 
       const activeTab = "p-3.5 rounded-2xl border-2 border-rose-400 bg-pink-100 text-rose-900 text-left font-bold transition shadow-sm";
       const idleTab = "p-3.5 rounded-2xl border-2 border-pink-200 bg-white/80 text-rose-600 hover:bg-pink-50 text-left font-bold transition";
-      t1.className = activeStoryKey === "unit1" ? activeTab : idleTab;
-      t2.className = activeStoryKey === "unit2" ? activeTab : idleTab;
+
+      UNITS_LIST.filter(u => u.story).forEach(u => {
+        const btn = document.getElementById(`storyTab-${u.id}`);
+        if (btn) btn.className = activeStoryKey === u.id ? activeTab : idleTab;
+      });
 
       const activePill = "px-3 py-1.5 rounded-xl text-xs font-bold transition bg-rose-500 text-white shadow-sm";
       const idlePill = "px-3 py-1.5 rounded-xl text-xs font-bold transition text-rose-600 hover:bg-pink-50";
@@ -1079,8 +1088,9 @@
 
     // ==================== BOOTSTRAP ====================
     window.addEventListener("load", () => {
-      initQuizCounts();
-      updateOptionStyles(".deck-btn", "data-deck", selectedDeck);
+      renderDeckSelector();
+      renderStudyUnitTabs();
+      renderStoryTabs();
       updateOptionStyles(".mode-btn", "data-mode", selectedMode);
       updateOptionStyles(".count-btn", "data-count", selectedCount);
     });
