@@ -187,8 +187,8 @@
       <div class="mb-7">
         <label class="block text-sm font-bold text-rose-800 mb-2">3. Số lượng câu hỏi</label>
         <div class="grid grid-cols-3 gap-2.5">
-          <button type="button" data-count="10" class="count-btn p-3 rounded-2xl border-2 font-bold text-sm text-rose-900 transition">10 câu</button>
-          <button type="button" data-count="20" class="count-btn p-3 rounded-2xl border-2 font-bold text-sm text-rose-900 transition">20 câu</button>
+          <button type="button" data-count="50" class="count-btn p-3 rounded-2xl border-2 font-bold text-sm text-rose-900 transition">50 câu</button>
+          <button type="button" data-count="100" class="count-btn p-3 rounded-2xl border-2 font-bold text-sm text-rose-900 transition">100 câu</button>
           <button type="button" data-count="all" class="count-btn p-3 rounded-2xl border-2 font-bold text-sm text-rose-900 transition">Tất cả</button>
         </div>
       </div>
@@ -377,9 +377,9 @@
 
   <script>
     // ==================== GLOBAL STATE ====================
-    let selectedDeck = "all";
+    let selectedDecks = (UNITS_LIST[0] ? [UNITS_LIST[0].id] : []);
     let selectedMode = "en-vi";
-    let selectedCount = "10";
+    let selectedCount = "50";
 
     let questions = [];
     let currentIndex = 0;
@@ -582,12 +582,6 @@
     // ==================== DYNAMIC UNIT RENDERING ====================
     function renderDeckSelector() {
       const container = document.getElementById("deckSelector");
-      const allBtn = `
-        <button type="button" data-deck="all" class="deck-btn p-3 rounded-2xl border-2 text-left transition">
-          <div class="font-bold text-sm text-rose-900">Tất cả</div>
-          <div class="text-xs text-rose-500 font-semibold">${VOCAB_DATA.length} từ</div>
-        </button>
-      `;
       const unitBtns = UNITS_LIST.map(u => `
         <button type="button" data-deck="${u.id}" class="deck-btn p-3 rounded-2xl border-2 text-left transition">
           <div class="font-bold text-sm text-rose-900">${u.name}</div>
@@ -595,15 +589,35 @@
         </button>
       `).join("");
 
-      container.innerHTML = allBtn + unitBtns;
+      container.innerHTML = unitBtns;
 
       container.querySelectorAll(".deck-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-          selectedDeck = btn.getAttribute("data-deck");
-          updateOptionStyles(".deck-btn", "data-deck", selectedDeck);
+          const deckId = btn.getAttribute("data-deck");
+          if (selectedDecks.includes(deckId)) {
+            if (selectedDecks.length > 1) {
+              selectedDecks = selectedDecks.filter(id => id !== deckId);
+            }
+          } else {
+            selectedDecks.push(deckId);
+          }
+          updateDeckStyles();
         });
       });
-      updateOptionStyles(".deck-btn", "data-deck", selectedDeck);
+      updateDeckStyles();
+    }
+
+    function updateDeckStyles() {
+      document.querySelectorAll(".deck-btn").forEach(btn => {
+        const isActive = selectedDecks.includes(btn.getAttribute("data-deck"));
+        if (isActive) {
+          btn.classList.add("border-rose-400", "bg-pink-100", "shadow-sm");
+          btn.classList.remove("border-pink-200/70", "bg-white/75");
+        } else {
+          btn.classList.remove("border-rose-400", "bg-pink-100", "shadow-sm");
+          btn.classList.add("border-pink-200/70", "bg-white/75");
+        }
+      });
     }
 
     function renderStudyUnitTabs() {
@@ -673,9 +687,7 @@
 
       let pool = customList
         ? customList
-        : selectedDeck === "all"
-          ? VOCAB_DATA
-          : VOCAB_DATA.filter(w => w.deck === selectedDeck);
+        : VOCAB_DATA.filter(w => selectedDecks.includes(w.deck));
 
       pool = shuffle(pool);
       if (!customList && selectedCount !== "all") {
